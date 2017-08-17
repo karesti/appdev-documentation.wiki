@@ -13,6 +13,8 @@ The example application exposes an HTTP API, which provides “CRUD” endpoints
 
 * Caching
 
+* Protobuf
+
 ## Use Case
 The purpose of this experience is to demonstrate how a developer can quickly implement a CRUD application using the Obsidian platform. The application is using JBossDataGrid to store the managed items. Additionally, this experience demonstrates how an application can locate and use a distributed caching service.
 
