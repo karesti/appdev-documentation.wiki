@@ -59,7 +59,7 @@ $ oc policy add-role-to-user view system:serviceaccount:$(oc project -q):eap-ser
 ----
 
 * The user’s project has a JBoss Data Grid Cluster installed (and running). As example, creating the JDG can be done as follows:
-
++
 [source,options="nowrap"]
 ----
 oc new-app --name=appName \
