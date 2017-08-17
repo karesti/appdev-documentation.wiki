@@ -9,18 +9,16 @@ The example application exposes an HTTP API, which provides “CRUD” endpoints
 
 * HTTP API
 
-* CRUD
-
 * Caching
 
-* Protobuf
+* [Protobuf](https://github.com/google/protobuf)
+
+* [HotRod](http://infinispan.org/docs/8.2.x/infinispan_server_guide/infinispan_server_guide.html#_hot_rod)
 
 ## Use Case
-The purpose of this experience is to demonstrate how a developer can quickly implement a CRUD application using the Obsidian platform. The application is using JBossDataGrid to store the managed items. Additionally, this experience demonstrates how an application can locate and use a distributed caching service.
+The purpose of this experience is to demonstrate how a developer can quickly implement a RealTime application using the Obsidian platform. The application is using JBossDataGrid to store the managed items. Additionally, this experience demonstrates how an application can locate and use a distributed caching service.
 
-The experience is built upon an application to manage ...............
-
-While this experience does not showcase a fully matured RESTful model (level 3), it uses HTTP verbs and status.
+The experience is built upon an application to manage trains and stations.
 
 ### Prerequisites
 
@@ -38,6 +36,9 @@ oc create configmap server-configuration --from-file=./server-config.xml
 oc create -f ./datagrid.yml
 ```
 
+```xml
+server-config.xml
+```
 ### Performing the Use Case
 
 ### Details / Hints About Implementations
@@ -46,7 +47,7 @@ oc create -f ./datagrid.yml
 
 ## Acceptance Criteria
 
-The API manages a set of “fruits”. A “fruit” has at least a name (“apple”) and an id (“1”). It may also contain other attributes. The used database is a PostGreSQL database exposed under the “my-database” service. The database name should be “my_data”.
+The API manages a set of “tra”. A “fruit” has at least a name (“apple”) and an id (“1”). It may also contain other attributes. The used database is a PostGreSQL database exposed under the “my-database” service. The database name should be “my_data”.
 
 
 ## Approval
