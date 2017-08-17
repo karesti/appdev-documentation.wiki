@@ -18,6 +18,9 @@ The example application exposes an HTTP API, which provides “CRUD” endpoints
 
 * HTTP API
 * Caching
+* Database
+* RDBMS
+* SQL database
 * https://github.com/google/protobuf[Protobuf]
 * http://infinispan.org/docs/8.2.x/infinispan_server_guide/infinispan_server_guide.html#_hot_rod[HotRod]
 
@@ -30,6 +33,20 @@ The experience is built upon an application to manage trains and stations.
 === Prerequisites
 
 * The user has accessed to an OpenShift instance, and is logged in (using oc login …)
+* The user’s project has a PostGreSQL database installed (and running). The user has been given the credential (as OpenShift secrets). As example, creating the database can be done as follows:
++
+[source,options="nowrap"]
+----
+oc new-app \
+ -p POSTGRESQL_USER=luke \
+ -p POSTGRESQL_PASSWORD=secret \
+ -p POSTGRESQL_DATABASE=my_data \
+ -p DATABASE_SERVICE_NAME=my-database \
+ --name=my-database \
+ --template=postgresql-ephemeral 
+   Deploying secret can be done as follows:
+oc create -f credentials-secret.yml
+----
 * The user has correctly configured KUBE_PING. By default KUBE_PING is the pre-configured and supported protocol. For KUBE_PING to work :
   * The `OPENSHIFT_KUBE_PING_NAMESPACE` variable must be configured. This is the clustering project namespace. Example: myproject 
   * The `OPENSHIFT_KUBE_PING_LABELS` variable must be configured. This is the clustering labels selector. Example: application=eap-app
