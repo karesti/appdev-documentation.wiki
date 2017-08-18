@@ -136,14 +136,15 @@ This API has to be implemented in a way that most of the time the machines are i
 
 []
 |====================================================================
+
 |GET /api/machines/:id |Returns the JSON for a single machine: `{“id”: 1, “name”: “Frigo SuperPower”, “current”: 50.9, “max”: 80.0 }` |200 - OK and current value is lower than the max value
 
 |GET /api/machines/:id |Returns the JSON for a single machine: `{“id”: 1, “name”: “Frigo SuperPower”, “current”: 90.6, “max”: 80.0 }` |200 - OK but the current value is 90.6, over the max
 |====================================================================
 
+We can configure as many machines as we wish in this "mocking" API.
 
 We want to implement a very simple monitoring endpoint. This means that, we will connect to the machine API periodically and display the current heat value of the machine(s).
-We can configure as any machine as we wish in this "mocking" API.
 
 At any time, the current temperature of any machine can exceed the max value. If that happens, we want to display an alert containing the average temperature the machine was attending 5 minutes before that happened.
 
@@ -152,6 +153,7 @@ At any time, the current temperature of any machine can exceed the max value. If
 
 []
 |====================================================================
+
 |GET /stream/monitoring/:id |Returns periodically the current value for a single machine: `{“id”: 1, “name”: “Frigo SuperPower”, “current”: 50.9, “alert”: false, “average”: 69.76 }` |200 - OK and current value is lower than the max value
 
 |GET /stream/monitoring/:id |Returns periodically the current value for a single machine: `{“id”: 1, “name”: “Frigo SuperPower”, “current”: 90.9, “alert”: true, “average”: 80.9 }` |200 - OK and current value is lower than the max value
