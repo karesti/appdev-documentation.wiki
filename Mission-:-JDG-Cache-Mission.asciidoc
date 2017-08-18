@@ -17,10 +17,11 @@ The example application exposes an HTTP API, which provides “CRUD” endpoints
 == Concepts & Architectural Patterns
 
 * HTTP API
-* Caching
-* Database
-* RDBMS
-* SQL database
+* https://www.w3.org/TR/2009/WD-eventsource-20091029/[Server Side Events]
+* Caching 
+* Database ??
+* RDBMS ??
+* SQL database ??
 * https://github.com/google/protobuf[Protobuf]
 * http://infinispan.org/docs/8.2.x/infinispan_server_guide/infinispan_server_guide.html#_hot_rod[HotRod]
 
@@ -87,9 +88,76 @@ mvn fabric8:deploy -Popenshift
 
 * Client programming language ?
 
-== Acceptance Criteria
+== Option 1 Acceptance Criteria (based on Fruits from database mission)
 
-The API manages a set of “tra”. A “fruit” has at least a name (“apple”) and an id (“1”). It may also contain other attributes. The used database is a PostGreSQL database exposed under the “my-database” service. The database name should be “my_data”.
+The API manages a set of “fruits”. A “fruit” has at least a name (“apple”) and an id (“1”). It may also contain other attributes.
+The used database is a PostGreSQL database exposed under the “my-database” service. The database name should be “my_data”. 
+The used cache is a JDG exposed under the “my-cache” service. The database name should be “my_cache”. 
+
+A loading service should preload into the database a set of fruits and these should be put in the cache too.
+All the data should be retrieved from the cache, and if the cache does not contain de data, request should ask the database. 
+When a new fruit is added, this should be stored in the database and the cache. When a modification or deletion is done, the same thing applies.
+We need a hotrod client that gives access to the RemoteCache, and the configure the proper marshaller with protobuf to add and remove fruits from the cache.
+
+. Black box integration test showing requests against endpoint returns responses as expected even when the database is down
+
+[]
+|====================================================================
+|GET /api/fruits with at least one fruit| List the fruits. Json Array containing names and ids:
+ [{“name”: “apple”, “id”: 1}]`|200 - OK with the list
+
+|POST /api/fruits |Create a new fruit. The payload is given in JSON. It must include the “name” but not the “id” |201 - OK with the fruit representation as JSON (name, id…)
+
+|GET /api/fruits/:id |Returns the JSON for a single fruit: `{“name”: “apple”, “id”: 1}` |200 - OK with a single resource
+
+|PUT /api/fruits/:id with a valid id and payload |Edit the fruit. The name can be changed, or another attribute. The id cannot be changed |200 - OK with the updated representation
+
+|DELETE /api/fruits/:id with a valid id |Delete the fruits |204 - No Content
+
+|====================================================================
+
+All other requests on /api/* are rejected (Bad Request 400, or Not Found 404). 
+
+**Optional:** Response containing error (not 2xx) should also contain a JSON document:
+
+[source,options="nowrap"]
+----
+{
+    “error”: “some description for human”,
+    “code”: “an optional code for robot”
+}
+----
+
+== Option 2 Acceptance Criteria
+
+The API manages the heat monitoring of a set of home machines. An existing API endpoint gives the temperature of different machines.
+A machine has an id, name, current temperature and max temperature. Over the maximum value, the machine is over heat and could be broken if nothing is done.
+This API has to be implemented in a way that most of the time the machines are in the good temperature but sometimes they get heated.
+
+[]
+|====================================================================
+|GET /api/machines/:id |Returns the JSON for a single machine: `{“id”: 1, “name”: “Frigo SuperPower”, “current”: 50.9, “max”: 80.0 }` |200 - OK and current value is lower than the max value
+
+|GET /api/machines/:id |Returns the JSON for a single machine: `{“id”: 1, “name”: “Frigo SuperPower”, “current”: 90.6, “max”: 80.0 }` |200 - OK but the current value is 90.6, over the max
+|====================================================================
+
+
+We want to implement a very simple monitoring endpoint. This means that, we will connect to the machine API periodically and display the current heat value of the machine(s).
+We can configure as any machine as we wish in this "mocking" API.
+
+At any time, the current temperature of any machine can exceed the max value. If that happens, we want to display an alert containing the average temperature the machine was attending 5 minutes before that happened.
+
+* JDG should be used to keep track of the values in memory. 
+* JDG cache should be configured with a lifespan so the old data is expired automatically
+
+[]
+|====================================================================
+|GET /stream/monitoring/:id |Returns periodically the current value for a single machine: `{“id”: 1, “name”: “Frigo SuperPower”, “current”: 50.9, “alert”: false, “average”: 69.76 }` |200 - OK and current value is lower than the max value
+
+|GET /stream/monitoring/:id |Returns periodically the current value for a single machine: `{“id”: 1, “name”: “Frigo SuperPower”, “current”: 90.9, “alert”: true, “average”: 80.9 }` |200 - OK and current value is lower than the max value
+
+|====================================================================
+
 
 === Vert.x-specific Acceptance Criteria
 
