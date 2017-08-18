@@ -97,7 +97,7 @@ The used cache is a JDG exposed under the “my-cache” service. The database n
 A loading service should preload into the database a set of fruits and these should be put in the cache too.
 All the data should be retrieved from the cache, and if the cache does not contain de data, request should ask the database. 
 When a new fruit is added, this should be stored in the database and the cache. When a modification or deletion is done, the same thing applies.
-We need a hotrod client that gives access to the RemoteCache, and the configure the proper marshaller with protobuf to add and remove fruits from the cache.
+We need a hotrod client that gives access to the RemoteCache, and te proper protobuf configuration for fruits.
 
 . Black box integration test showing requests against endpoint returns responses as expected even when the database is down
 
