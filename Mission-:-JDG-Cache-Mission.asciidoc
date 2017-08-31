@@ -17,19 +17,17 @@ The example application exposes an HTTP API, which provides “CRUD” endpoints
 == Concepts & Architectural Patterns
 
 * HTTP API
-* https://www.w3.org/TR/2009/WD-eventsource-20091029/[Server Side Events]
-* Caching 
-* Database ??
-* RDBMS ??
-* SQL database ??
+* JPA/Hibernate Caching 
+* Database Cache
+* SQL database
 * https://github.com/google/protobuf[Protobuf]
 * http://infinispan.org/docs/8.2.x/infinispan_server_guide/infinispan_server_guide.html#_hot_rod[HotRod]
 
 == Use Case
 
-The purpose of this experience is to demonstrate how a developer can quickly implement an that application is using JBossDataGrid to store the managed items. Additionally, this experience demonstrates how an application can locate and use a distributed caching service.
-
-The experience is built upon an application to manage trains and stations.
+The purpose of this use case is to demonstrate how to use JBossDataGrid as an application distributed cache service for :
+* Caching a REST, Native API
+* Hibernate/JPA Cache
 
 === Prerequisites
 
