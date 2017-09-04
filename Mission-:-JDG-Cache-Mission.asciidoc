@@ -51,10 +51,10 @@ $ oc policy add-role-to-user view system:serviceaccount:$(oc project -q):eap-ser
 oc new-app --name=appName \
 --image-stream=jboss-datagrid71-openshift \
 -e INFINISPAN_CONNECTORS=hotrod,rest \
+-e CACHE_NAMES=default,fruits \
+-e fruits_CACHE_EVICTION_MAX_ENTRIES=10 \
+-e fruits_CACHE_EXPIRATION_LIFESPAN=10000 \
 ----
-
- <CACHE_NAME>_CACHE_EVICTION_MAX_ENTRIES
- <CACHE_NAME>_CACHE_EXPIRATION_LIFESPAN
 
 . The user can access the application using a web page provided by the application
 
@@ -69,6 +69,8 @@ oc new-app --name=appName \
 There is an existing default cache available under the name 'default'.
 This cache is available and ready to be used through the REST interface once the JDG is up.
 Here is a suite of tests that can be performed to test the availability of the cache, using curl.
+
+example : curl -X GET -i -H "Accept: application/json" http://localhost:32823/rest/default/123  
 
 []
 |====================================================================
@@ -95,19 +97,23 @@ All the data should be retrieved from the cache, and if the cache does not conta
 
 We need a hotrod client that gives access to the RemoteCache. The cache name will be "fruits" and the key of each fruit will the 'id' and the value the fruit's 'name'.
 
+
 []
 |====================================================================
-|GET /api/fruits with at least one fruit| List the fruits. Json Array containing names and ids:
- [{“name”: “apple”, “id”: 1}]`|200 - OK with the list 
+|GET /api/fruits/popular with at least one fruit| List the fruits. Json Array containing names and ids:
+ [{“name”: “apple”, “id”: 1}]`. It will display the 5 most popular fruits|200 - OK with the list 
 
 |GET /api/fruits with at least one fruit| List the fruits. Json Array containing names and ids:
-  [{“name”: “apple”, “id”: 1}]`. The data is now loaded in the cache. The answer should be faster. |200 - OK with the list 
+  [{“name”: “apple”, “id”: 1}]`. |200 - OK with the list 
 
 |GET /api/fruits/:id |Returns the JSON for a single fruit: `{“name”: “apple”, “id”: 1}`. If the data is loaded in the cache the answer should be fast.|200 - OK with a single resource
 
 |====================================================================
 
 We can add a test where the Fruits Service is down but the data is in the cache, so the data will be retrieved correctly.
+
+The webpage will show the content of the cache, the most recently viewed 5 fruits.
+
 
 
 === Vert.x-specific Acceptance Criteria
