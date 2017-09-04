@@ -22,10 +22,11 @@ The example application uses the cache to speed up the retrieval of data from an
 
 == Use Case
 
-The purpose of this use case is to demonstrate how to use JBossDataGrid as an application distributed cache service for:
+The purpose of this use case is to demonstrate how to use RH JBoss Data Grid for Openshift as a caching service, to increase the performance of a single application.
 
-* Use a cache that can be easily accessed with JDG REST interface
-* Use a HotRod Client and RemoteCache API to read from the cache
+* Setup and initialize the caching service for your application.
+* Read and write the cache through a REST interface
+* Read and write the in-memory cache, through a Hot Rod client and RemoteCache API
 
 === Prerequisites
 
@@ -41,7 +42,9 @@ $ oc policy add-role-to-user view system:serviceaccount:$(oc project -q):default
 $ oc policy add-role-to-user view system:serviceaccount:$(oc project -q):eap-service-account -n $(oc project -q)
 ----
 
-* The user’s project has a JBoss Data Grid Cluster installed (and running). As example, creating the JDG can be done as follows:
+=== Performing the Use Case
+
+. The user’s project has a JBoss Data Grid Cluster installed (and running). As example, creating the JDG can be done as follows:
 +
 [source,options="nowrap"]
 ----
@@ -50,9 +53,12 @@ oc new-app --name=appName \
 -e INFINISPAN_CONNECTORS=hotrod,rest \
 ----
 
-=== Performing the Use Case
+ <CACHE_NAME>_CACHE_EVICTION_MAX_ENTRIES
+ <CACHE_NAME>_CACHE_EXPIRATION_LIFESPAN
 
 . The user can access the application using a web page provided by the application
+
+
 
 === Details / Hints About Implementations
 
@@ -60,20 +66,20 @@ oc new-app --name=appName \
 
 == Default Cache Acceptance Criteria
 
-There is an existing default cache available under the name '___defaultcache'.
+There is an existing default cache available under the name 'default'.
 This cache is available and ready to be used through the REST interface once the JDG is up.
-Here is a suite of tests that can be performed to test the availability of the cache.
+Here is a suite of tests that can be performed to test the availability of the cache, using curl.
 
 []
 |====================================================================
-|GET /rest/___defaultcache/123 | Get's the key. The cache is empty. |404 Not Found
-|POST /rest/___defaultcache/123| Put the key 123. Payload is 'Hello World'. |200 OK
-|GET /rest/___defaultcache/123 | Body contains 'Hello World'. |200 OK
-|POST /rest/___defaultcache/123| Put again the key 123. Payload is 'Hello World Again' |409 Conflict
-|PUT /rest/___defaultcache/123| Edit the key 123. Payload is "Hello World Again". |200 OK
-|GET /rest/___defaultcache/123 | Body contains 'Hello World Again'. |200 OK
-|DELETE /rest/___defaultcache/123| Delete the key 123. |200 OK
-|GET /rest/___defaultcache/123 | The key does not exit anymore. |404 Not Found
+|GET /rest/default/123 | Get's the key. The cache is empty. |404 Not Found
+|POST /rest/default/123| Put the key 123. Payload is 'Hello World'. |200 OK
+|GET /rest/default/123 | Body contains 'Hello World'. |200 OK
+|POST /rest/default/123| Put again the key 123. Payload is 'Hello World Again' |409 Conflict
+|PUT /rest/default/123| Edit the key 123. Payload is "Hello World Again". |200 OK
+|GET /rest/default/123 | Body contains 'Hello World Again'. |200 OK
+|DELETE /rest/default/123| Delete the key 123. |200 OK
+|GET /rest/default/123 | The key does not exit anymore. |404 Not Found
 |====================================================================
 
 === Vert.x-specific Acceptance Criteria
