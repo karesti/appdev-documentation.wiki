@@ -61,7 +61,7 @@ oc new-app --name=appName \
 == Default Cache Acceptance Criteria
 
 There is an existing default cache available under the name '___defaultcache'.
-This cache is be available and ready to be used through the REST interface once the JDG is up.
+This cache is available and ready to be used through the REST interface once the JDG is up.
 Here is a suite of tests that can be performed to test the availability of the cache.
 
 []
