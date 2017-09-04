@@ -10,8 +10,7 @@
 == Description
 
 The purpose of this mission is to showcase JBoss Datagrid interaction as a highly available cloud cache.
-The example application exposes an HTTP API, which provides “CRUD” endpoints to manipulate data through Create, Read, Update, and Delete operations.
-The API consumes and provides JSON documents which contain information about the request to be processed and the response returned from the system.
+The example application uses the cache to speed up the retrieval of data from an external DataSource. This Datasource can be an API endpoint, a native method call or a database call. It does not matter for the purpose of this cache mission, which should stay simple enough.
 
 == User Problem
 
@@ -25,8 +24,8 @@ The API consumes and provides JSON documents which contain information about the
 == Use Case
 
 The purpose of this use case is to demonstrate how to use JBossDataGrid as an application distributed cache service for :
-* A simple cache accessed by the REST
-* Being a
+* Use a cache that can be easily accessed with JDG REST interface
+* Use HotRod Client and RemoteCache API to manipulate calls to the cache from the application layer
 
 === Prerequisites
 
@@ -49,31 +48,22 @@ $ oc policy add-role-to-user view system:serviceaccount:$(oc project -q):eap-ser
 oc new-app --name=appName \
 --image-stream=jboss-datagrid71-openshift \
 -e INFINISPAN_CONNECTORS=hotrod,rest \
--e CACHE_NAMES=default
 ----
 
 === Performing the Use Case
-
-. The user deploys the application using the deployment instructions.
-+
-[source,options="nowrap"]
-----
-mvn fabric8:deploy -Popenshift
-----
 
 . The user can access the application using a web page provided by the application
 
 === Details / Hints About Implementations
 
-* Each runtime decides which hotrod client to use
+. Each runtime decides which hotrod client to use and the language
 
-== Cache Up Acceptance Criteria
+== Default Cache Acceptance Criteria
 
 There is an existing default cache available under the name '___defaultcache'.
-This cache should be available once the cache is up.
-This cache is already available and ready to be used simply through the REST interface.
+This cache is be available and ready to be used through the REST interface once the JDG is up.
+Here is a suite of tests that can be performed to test the availability of the cache.
 
-When the server is up, there is a
 []
 |====================================================================
 |GET /rest/___defaultcache/123 | Get's the key. The cache is empty. |404 Not Found
@@ -94,9 +84,10 @@ When the server is up, there is a
 
 == API Method Caching Acceptance Criteria
 
-There will be a mocked webservice available that is slow that can retrieve a list of items. For example fruits.
-All the data should be retrieved from the cache, and if the cache does not contain de data, request should ask the database.
-We need a hotrod client that gives access to the RemoteCache, and the proper protobuf configuration for fruits.
+Each runtime will provide a Fruits service that will perform an "external call" that will be a mocked to be slow. To make it simple, this service will retrieve a list of fruits. A fruit has a name and an id.
+All the data should be retrieved from the cache, and if the cache does not contain de data, the data should be retrieved from the Fruits service. 
+
+We need a hotrod client that gives access to the RemoteCache. The cache name will be "fruits" and the key of each fruit will the 'id' and the value the fruit's 'name'.
 
 []
 |====================================================================
@@ -105,10 +96,12 @@ We need a hotrod client that gives access to the RemoteCache, and the proper pro
 
 |GET /api/fruits with at least one fruit| List the fruits. Json Array containing names and ids:
   [{“name”: “apple”, “id”: 1}]`. The data is now loaded in the cache. The answer should be faster. |200 - OK with the list 
+
+|GET /api/fruits/:id |Returns the JSON for a single fruit: `{“name”: “apple”, “id”: 1}`. If the data is loaded in the cache the answer should be fast.|200 - OK with a single resource
+
 |====================================================================
 
-After an amount of time, data get's expired. In this case, the data will be retrieved again from the webservice.
-We can add a test where the webservice is down and as the data is in the datagrid, the data will be retrieved correcly.
+We can add a test where the Fruits Service is down but the data is in the cache, so the data will be retrieved correctly.
 
 
 === Vert.x-specific Acceptance Criteria
