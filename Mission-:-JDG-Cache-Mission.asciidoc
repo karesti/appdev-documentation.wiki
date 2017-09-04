@@ -7,47 +7,32 @@
 |`????` | `cache`
 |====================================================================
 
-== Description 
+== Description
 
 The purpose of this mission is to showcase JBoss Datagrid interaction as a highly available cloud cache.
-The example application exposes an HTTP API, which provides “CRUD” endpoints to manipulate data through Create, Read, Update, and Delete operations. The API consumes and provides JSON documents which contain information about the request to be processed and the response returned from the system.
+The example application exposes an HTTP API, which provides “CRUD” endpoints to manipulate data through Create, Read, Update, and Delete operations.
+The API consumes and provides JSON documents which contain information about the request to be processed and the response returned from the system.
 
 == User Problem
 
 == Concepts & Architectural Patterns
 
 * HTTP API
-* JPA/Hibernate Caching 
-* Database Cache
-* SQL database
+* Caching
 * https://github.com/google/protobuf[Protobuf]
 * http://infinispan.org/docs/8.2.x/infinispan_server_guide/infinispan_server_guide.html#_hot_rod[HotRod]
 
 == Use Case
 
 The purpose of this use case is to demonstrate how to use JBossDataGrid as an application distributed cache service for :
-* Caching a REST, Native API
-* Hibernate/JPA Cache
+* A simple cache accessed by the REST
+* Being a
 
 === Prerequisites
 
 * The user has accessed to an OpenShift instance, and is logged in (using oc login …)
-* The user’s project has a PostGreSQL database installed (and running). The user has been given the credential (as OpenShift secrets). As example, creating the database can be done as follows:
-+
-[source,options="nowrap"]
-----
-oc new-app \
- -p POSTGRESQL_USER=luke \
- -p POSTGRESQL_PASSWORD=secret \
- -p POSTGRESQL_DATABASE=my_data \
- -p DATABASE_SERVICE_NAME=my-database \
- --name=my-database \
- --template=postgresql-ephemeral 
-   Deploying secret can be done as follows:
-oc create -f credentials-secret.yml
-----
 * The user has correctly configured KUBE_PING. By default KUBE_PING is the pre-configured and supported protocol. For KUBE_PING to work :
-  * The `OPENSHIFT_KUBE_PING_NAMESPACE` variable must be configured. This is the clustering project namespace. Example: myproject 
+  * The `OPENSHIFT_KUBE_PING_NAMESPACE` variable must be configured. This is the clustering project namespace. Example: myproject
   * The `OPENSHIFT_KUBE_PING_LABELS` variable must be configured. This is the clustering labels selector. Example: application=eap-app
   * Authorization must be granted to the service account the pod is running under to be allowed to Kubernetes' REST api.
 +
@@ -63,7 +48,7 @@ $ oc policy add-role-to-user view system:serviceaccount:$(oc project -q):eap-ser
 ----
 oc new-app --name=appName \
 --image-stream=jboss-datagrid71-openshift \
--e INFINISPAN_CONNECTORS=hotrod \
+-e INFINISPAN_CONNECTORS=hotrod,rest \
 -e CACHE_NAMES=default
 ----
 
@@ -80,83 +65,50 @@ mvn fabric8:deploy -Popenshift
 
 === Details / Hints About Implementations
 
-* Each runtime decides how the database interactions are implemented. One can use JDBC while others can use JPA or an ORM. Each runtime decides what would be the best way.
+* Each runtime decides which hotrod client to use
 
-* Each runtime decides how the schema is going to be created.
+== Cache Up Acceptance Criteria
 
-* Client programming language ?
+There is an existing default cache available under the name '___defaultcache'.
+This cache should be available once the cache is up.
+This cache is already available and ready to be used simply through the REST interface.
 
-== Option 1 Acceptance Criteria (based on Fruits from database mission)
+When the server is up, there is a
+[]
+|====================================================================
+|GET /rest/___defaultcache/123 | Get's the key. The cache is empty. |404 Not Found
+|POST /rest/___defaultcache/123| Put the key 123. Payload is 'Hello World'. |200 OK
+|GET /rest/___defaultcache/123 | Body contains 'Hello World'. |200 OK
+|POST /rest/___defaultcache/123| Put again the key 123. Payload is 'Hello World Again' |409 Conflict
+|PUT /rest/___defaultcache/123| Edit the key 123. Payload is "Hello World Again". |200 OK
+|GET /rest/___defaultcache/123 | Body contains 'Hello World Again'. |200 OK
+|DELETE /rest/___defaultcache/123| Delete the key 123. |200 OK
+|GET /rest/___defaultcache/123 | The key does not exit anymore. |404 Not Found
+|====================================================================
 
-The API manages a set of “fruits”. A “fruit” has at least a name (“apple”) and an id (“1”). It may also contain other attributes.
-The used database is a PostGreSQL database exposed under the “my-database” service. The database name should be “my_data”. 
-The used cache is a JDG exposed under the “my-cache” service. The database name should be “my_cache”. 
+=== Vert.x-specific Acceptance Criteria
 
-A loading service should preload into the database a set of fruits and these should be put in the cache too.
-All the data should be retrieved from the cache, and if the cache does not contain de data, request should ask the database. 
-When a new fruit is added, this should be stored in the database and the cache. When a modification or deletion is done, the same thing applies.
-We need a hotrod client that gives access to the RemoteCache, and te proper protobuf configuration for fruits.
+=== Swarm-specific Acceptance Criteria
 
-. Black box integration test showing requests against endpoint returns responses as expected even when the database is down
+=== SpringBoot-specific Acceptance Criteria
+
+== API Method Caching Acceptance Criteria
+
+There will be a mocked webservice available that is slow that can retrieve a list of items. For example fruits.
+All the data should be retrieved from the cache, and if the cache does not contain de data, request should ask the database.
+We need a hotrod client that gives access to the RemoteCache, and the proper protobuf configuration for fruits.
 
 []
 |====================================================================
 |GET /api/fruits with at least one fruit| List the fruits. Json Array containing names and ids:
- [{“name”: “apple”, “id”: 1}]`|200 - OK with the list
+ [{“name”: “apple”, “id”: 1}]`|200 - OK with the list 
 
-|POST /api/fruits |Create a new fruit. The payload is given in JSON. It must include the “name” but not the “id” |201 - OK with the fruit representation as JSON (name, id…)
-
-|GET /api/fruits/:id |Returns the JSON for a single fruit: `{“name”: “apple”, “id”: 1}` |200 - OK with a single resource
-
-|PUT /api/fruits/:id with a valid id and payload |Edit the fruit. The name can be changed, or another attribute. The id cannot be changed |200 - OK with the updated representation
-
-|DELETE /api/fruits/:id with a valid id |Delete the fruits |204 - No Content
-
+|GET /api/fruits with at least one fruit| List the fruits. Json Array containing names and ids:
+  [{“name”: “apple”, “id”: 1}]`. The data is now loaded in the cache. The answer should be faster. |200 - OK with the list 
 |====================================================================
 
-All other requests on /api/* are rejected (Bad Request 400, or Not Found 404). 
-
-**Optional:** Response containing error (not 2xx) should also contain a JSON document:
-
-[source,options="nowrap"]
-----
-{
-    “error”: “some description for human”,
-    “code”: “an optional code for robot”
-}
-----
-
-== Option 2 Acceptance Criteria
-
-The API manages the heat monitoring of a set of home machines. An existing API endpoint gives the temperature of different machines.
-A machine has an id, name, current temperature and max temperature. Over the maximum value, the machine is over heat and could be broken if nothing is done.
-This API has to be implemented in a way that most of the time the machines are in the good temperature but sometimes they get heated.
-
-[]
-|====================================================================
-
-|GET /api/machines/:id |Returns the JSON for a single machine: `{“id”: 1, “name”: “Frigo SuperPower”, “current”: 50.9, “max”: 80.0 }` |200 - OK and current value is lower than the max value
-
-|GET /api/machines/:id |Returns the JSON for a single machine: `{“id”: 1, “name”: “Frigo SuperPower”, “current”: 90.6, “max”: 80.0 }` |200 - OK but the current value is 90.6, over the max
-|====================================================================
-
-We can configure as many machines as we wish in this "mocking" API.
-
-We want to implement a very simple monitoring endpoint. This means that, we will connect to the machine API periodically and display the current heat value of the machine(s).
-
-At any time, the current temperature of any machine can exceed the max value. If that happens, we want to display an alert containing the average temperature the machine was attending 5 minutes before that happened.
-
-* JDG should be used to keep track of the values in memory. 
-* JDG cache should be configured with a lifespan so the old data is expired automatically
-
-[]
-|====================================================================
-
-|GET /stream/monitoring/:id |Returns periodically the current value for a single machine: `{“id”: 1, “name”: “Frigo SuperPower”, “current”: 50.9, “alert”: false, “average”: 69.76 }` |200 - OK and current value is lower than the max value
-
-|GET /stream/monitoring/:id |Returns periodically the current value for a single machine: `{“id”: 1, “name”: “Frigo SuperPower”, “current”: 90.9, “alert”: true, “average”: 80.9 }` |200 - OK and current value is lower than the max value
-
-|====================================================================
+After an amount of time, data get's expired. In this case, the data will be retrieved again from the webservice.
+We can add a test where the webservice is down and as the data is in the datagrid, the data will be retrieved correcly.
 
 
 === Vert.x-specific Acceptance Criteria
@@ -177,8 +129,8 @@ At any time, the current temperature of any machine can exceed the max value. If
 |Docs|https://github.com/inoxx03[Stefan Sitani]|&#x2610;
 |DevExp|https://github.com/ALRubinger[Andrew Lee Rubinger]|&#x2610;
 |Architect|https://github.com/starksm64[Scott Stark]|&#x2610;
+|Architect|https://github.com/emmanuelbernard[Emmanuel Bernard]|&#x2610;
 |=======
 
 // unchecked = &#x2610;
 // checked = &#x2611;
-
