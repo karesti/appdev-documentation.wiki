@@ -23,9 +23,10 @@ The example application uses the cache to speed up the retrieval of data from an
 
 == Use Case
 
-The purpose of this use case is to demonstrate how to use JBossDataGrid as an application distributed cache service for :
+The purpose of this use case is to demonstrate how to use JBossDataGrid as an application distributed cache service for:
+
 * Use a cache that can be easily accessed with JDG REST interface
-* Use HotRod Client and RemoteCache API to manipulate calls to the cache from the application layer
+* Use a HotRod Client and RemoteCache API to read from the cache
 
 === Prerequisites
 
