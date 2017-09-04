@@ -96,7 +96,6 @@ We need a hotrod client that gives access to the RemoteCache. We will use the de
 
 An example of hotrod client in java :
 
-+
 [source,java]
 ----
 Configuration cachingServiceClientConfiguration = new ConfigurationBuilder()
