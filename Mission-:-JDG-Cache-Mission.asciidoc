@@ -18,7 +18,6 @@ The example application uses the cache to speed up the retrieval of data from an
 
 * HTTP API
 * Caching
-* https://github.com/google/protobuf[Protobuf]
 * http://infinispan.org/docs/8.2.x/infinispan_server_guide/infinispan_server_guide.html#_hot_rod[HotRod]
 
 == Use Case
