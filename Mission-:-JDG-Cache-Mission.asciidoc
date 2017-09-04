@@ -9,8 +9,11 @@
 
 == Description
 
-The purpose of this mission is to showcase JBoss Datagrid interaction as a highly available cloud cache.
-The example application uses the cache to speed up the retrieval of data from an external DataSource. This Datasource can be an API endpoint, a native method call or a database call. It does not matter for the purpose of this cache mission, which should stay simple enough.
+The purpose of this use case is to demonstrate how to use RH JBoss Data Grid for Openshift as a caching service, to increase the performance of a single application.
+
+* Setup and initialize the caching service for your application.
+* Read and write the cache through a REST interface
+* Read and write the in-memory cache, through a Hot Rod client and RemoteCache API
 
 == User Problem
 
@@ -21,12 +24,6 @@ The example application uses the cache to speed up the retrieval of data from an
 * http://infinispan.org/docs/8.2.x/infinispan_server_guide/infinispan_server_guide.html#_hot_rod[HotRod]
 
 == Use Case
-
-The purpose of this use case is to demonstrate how to use RH JBoss Data Grid for Openshift as a caching service, to increase the performance of a single application.
-
-* Setup and initialize the caching service for your application.
-* Read and write the cache through a REST interface
-* Read and write the in-memory cache, through a Hot Rod client and RemoteCache API
 
 === Prerequisites
 
@@ -44,7 +41,7 @@ $ oc policy add-role-to-user view system:serviceaccount:$(oc project -q):eap-ser
 
 === Performing the Use Case
 
-. The user’s project has a JBoss Data Grid Cluster installed (and running). As example, creating the JDG can be done as follows:
+. The user’s project has a RH JBoss Data Grid for Openshift (and running). As an example, this can be done as follows:
 +
 [source,options="nowrap"]
 ----
@@ -53,16 +50,16 @@ oc new-app --name=appName \
 -e INFINISPAN_CONNECTORS=hotrod,rest \
 -e DEFAULT_CACHE_EVICTION_MAX_ENTRIES=10 \
 -e DEFAULT_CACHE_EXPIRATION_LIFESPAN=10000 \
+
+DEFAULT_CACHE_EVICTION_MAX_ENTRIES is configured to 10 to test the eviction
+DEFAULT_CACHE_EXPIRATION_LIFESPAN entries are evicted after 10000 milliseconds
 ----
 
 . The user can access the application using a web page provided by the application
-. DEFAULT_CACHE_EVICTION_MAX_ENTRIES is configured to 10 to test the eviction
-. DEFAULT_CACHE_EXPIRATION_LIFESPAN entries are evicted after 10000 milliseconds
 
 === Details / Hints About Implementations
 
 . Each runtime decides which http://infinispan.org/hotrod-clients/[hotrod client] to use
-
 
 == Default Cache Acceptance Criteria
 
@@ -90,13 +87,29 @@ example : curl -X GET -i -H "Accept: application/json" http://localhost:32823/re
 
 === SpringBoot-specific Acceptance Criteria
 
-== API Method Caching Acceptance Criteria
+== Datasource Caching Acceptance Criteria
 
 Each runtime will provide a FruitsService that will perform an "external call" that will be a mocked to be slow. To make it simple, this service will retrieve a list of fruits. A fruit has a name and an id.
 All the data should be retrieved from the cache, and if the cache does not contain de data, the data should be retrieved from the Fruits service. 
 
 We need a hotrod client that gives access to the RemoteCache. We will use the default cache. The key of each fruit will the 'id' and the value the fruit's 'name'.
 
+An example of hotrod client in java :
+
++
+[source,java]
+----
+Configuration cachingServiceClientConfiguration = new ConfigurationBuilder()
+      .addServer()
+      .host(service.getHost())
+      .port(service.getPort())
+      .build();
+RemoteCacheManager cachingService = new RemoteCacheManager(cachingServiceClientConfiguration);
+RemoteCache<String, String> defaultCache = cachingService.getCache();
+defaultCache.put("1", "Orange");
+System.out.println(defaultCache.get("1")); // will print 'Orange'
+
+----
 
 []
 |====================================================================
