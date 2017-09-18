@@ -89,10 +89,20 @@ example : curl -X GET -i -H "Accept: application/json" http://localhost:32823/re
 
 == Datasource Caching Acceptance Criteria
 
-Each runtime will provide a FruitsService that will perform an "external call" that will be a mocked to be slow. To make it simple, this service will retrieve a list of fruits. A fruit has a name and an id.
-All the data should be retrieved from the cache, and if the cache does not contain de data, the data should be retrieved from the Fruits service. 
+Each runtime will provide a `CuteNamesService` that will perform an "external call" that will be a mocked to be slow. This service will retrieve a list of first names. A first name has an id, a value, a number from 0-100 thank indicates the popularity and a flag to say if it's male or female name (1 M, 2 F).
+```json
+[{
+  id : 1,
+  value : "Oihana",
+  popularity: 20,
+  gender : 2
+}]
+```
 
-We need a hotrod client that gives access to the RemoteCache. We will use the default cache. The key of each fruit will the 'id' and the value the fruit's 'name'.
+All the data should be retrieved from the cache, and if the cache does not contain de data, the data should be retrieved from the `CuteNamesService`. 
+
+
+We need a hotrod client that gives access to the RemoteCache. We will create a `names` cache. The key of each `cute name` will the 'id' and the value 'value'.
 
 An example of hotrod client in java :
 
@@ -104,25 +114,25 @@ Configuration cachingServiceClientConfiguration = new ConfigurationBuilder()
       .port(service.getPort())
       .build();
 RemoteCacheManager cachingService = new RemoteCacheManager(cachingServiceClientConfiguration);
-RemoteCache<String, String> defaultCache = cachingService.getCache();
-defaultCache.put("1", "Orange");
-System.out.println(defaultCache.get("1")); // will print 'Orange'
+RemoteCache<String, String> names = cachingService.getCache("names");
+names.put("1", "Oihana");
+System.out.println(names.get("Oihana")); // will print 'Oihana'
 
 ----
 
+The remote API supports async methods.
+The lifespan can be passed so the expiration can be handled by entry.
+
 []
 |====================================================================
-|GET /api/fruits/popular with at least one fruit| List the fruits. Json Array containing names and ids:
- [{“name”: “apple”, “id”: 1}]`. It will display the 10 most popular fruits|200 - OK with the list 
+|GET /api/names?popularity=50&max=10 with at least one name| List the names. Json Array containing names and ids:
+ [{“name”: “Oihana”, “id”: 1}]`. It will display maximum 10 names with popularity over 50 |200 - OK with the list 
 
-|GET /api/fruits/:id |Returns the JSON for a single fruit: `{“name”: “apple”, “id”: 1}`. If the data is loaded in the cache the answer should be fast.|200 - OK with a single resource
+|GET /api/names/:id |Returns the JSON for a single name: `{“name”: “Oihana”, “id”: 1}`. If the data is loaded in the cache the answer should be fast.|200 - OK with a single resource
 
 |====================================================================
 
-We can add a test where the Fruits Service is down but the data is in the cache, so the data will be retrieved correctly.
-
-The webpage will show the content of the cache, the most recently viewed 10 fruits. The default cache will contain these 10 most viewed fruits. 
-
+We can add a test where the `CuteNamesService` is down but the data is in the cache, so the data will be retrieved correctly.
 
 
 === Vert.x-specific Acceptance Criteria
