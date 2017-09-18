@@ -121,7 +121,7 @@ System.out.println(defaultCache.get("1")); // will print 'Orange'
 
 We can add a test where the Fruits Service is down but the data is in the cache, so the data will be retrieved correctly.
 
-The webpage will show the content of the cache, the most recently viewed 10 fruits. The default cache will contain these 10 most viewed fruits. The cache will expo
+The webpage will show the content of the cache, the most recently viewed 10 fruits. The default cache will contain these 10 most viewed fruits. 
 
 
 
